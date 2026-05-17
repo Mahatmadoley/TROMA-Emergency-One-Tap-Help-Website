@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TROMA — Emergency Help</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --red:#e8190a;--dark-red:#b01007;
+    --black:#080808;--near:#111;--dark:#181818;--border:#252525;
+    --mid:#3a3a3a;--muted:#666;--light:#bbb;--white:#f0f0f0;
+    --display:'Bebas Neue',sans-serif;
+    --body:'DM Sans',sans-serif;
+    --green:#16a34a;--amber:#d97706;--blue:#2563eb;--purple:#7c3aed;--teal:#0d9488;--pink:#db2777;
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--black);color:var(--white);font-family:var(--body);min-height:100vh;overflow-x:hidden}
+  body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:.03;pointer-events:none;z-index:9999}
+
+  .pulse-bar{background:var(--red);padding:9px 0;overflow:hidden;position:relative}
+  .pulse-inner{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--body);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#fff;font-weight:500}
+  .live-dot{width:7px;height:7px;background:#fff;border-radius:50%;flex-shrink:0;animation:ldot 1.3s ease-in-out infinite}
+  @keyframes ldot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.55)}}
+
+  nav{display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;border-bottom:1px solid var(--border)}
+  .logo{font-family:var(--display);font-size:24px;letter-spacing:.14em}
+  .logo em{color:var(--red);font-style:normal}
+  .nav-tagline{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+
+  .hero{text-align:center;padding:70px 24px 50px}
+  .hero-label{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:2px;padding:5px 14px;font-size:11px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-bottom:24px}
+  .hero h1{font-family:var(--display);font-size:clamp(60px,10vw,110px);line-height:.9;letter-spacing:.04em;margin-bottom:16px}
+  .hero h1 strong{color:var(--red);font-family:var(--display)}
+  .hero p{font-size:16px;color:var(--muted);max-width:480px;margin:0 auto;line-height:1.7;font-weight:300}
+
+  .sos-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 24px 60px}
+  .sos-btn{
+    position:relative;width:200px;height:200px;border-radius:50%;
+    background:var(--red);border:none;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    box-shadow:0 0 0 14px rgba(232,25,10,.1),0 0 0 28px rgba(232,25,10,.05);
+    animation:sosR 2.2s ease-in-out infinite;
+    transition:transform .15s,box-shadow .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .sos-btn:hover{transform:scale(1.05)}
+  .sos-btn:active{transform:scale(.95)}
+  @keyframes sosR{
+    0%,100%{box-shadow:0 0 0 14px rgba(232,25,10,.1),0 0 0 28px rgba(232,25,10,.05)}
+    50%{box-shadow:0 0 0 20px rgba(232,25,10,.16),0 0 0 40px rgba(232,25,10,.07)}
+  }
+  .sos-label{font-family:var(--display);font-size:52px;letter-spacing:.1em;color:#fff;line-height:1}
+  .sos-sub{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+  .sos-hint{font-size:12px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+
+  .grid-wrap{padding:0 32px 60px;max-width:1100px;margin:0 auto}
+  .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+  .section-head h2{font-family:var(--display);font-size:30px;letter-spacing:.08em}
+  .section-head span{font-size:11px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px;margin-bottom:48px}
+
+  .card{
+    position:relative;background:var(--near);border:1px solid var(--border);border-radius:10px;
+    padding:26px 18px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;
+    cursor:pointer;overflow:hidden;transition:transform .18s,border-color .18s,background .18s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--ac,var(--red));transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+  .card:hover{transform:translateY(-4px);background:var(--dark);border-color:var(--ac,var(--red))}
+  .card:hover::after{transform:scaleX(1)}
+  .card:active{transform:scale(.97)}
+
+  .card[data-c="red"]{--ac:var(--red)}
+  .card[data-c="green"]{--ac:var(--green)}
+  .card[data-c="amber"]{--ac:var(--amber)}
+  .card[data-c="blue"]{--ac:var(--blue)}
+  .card[data-c="purple"]{--ac:var(--purple)}
+  .card[data-c="teal"]{--ac:var(--teal)}
+  .card[data-c="pink"]{--ac:var(--pink)}
+  .card[data-c="orange"]{--ac:#c2410c}
+
+  .card-icon{
+    width:62px;height:62px;border-radius:13px;
+    background:color-mix(in srgb,var(--ac,var(--red)) 12%,transparent);
+    border:1px solid color-mix(in srgb,var(--ac,var(--red)) 20%,transparent);
+    display:flex;align-items:center;justify-content:center;font-size:29px;
+    transition:transform .2s;
+  }
+  .card:hover .card-icon{transform:scale(1.08)}
+  .card-name{font-family:var(--display);font-size:21px;letter-spacing:.07em;text-align:center}
+  .card-sub{font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+  .card-btn{
+    margin-top:2px;background:var(--ac,var(--red));color:#fff;border:none;border-radius:6px;
+    padding:10px 20px;font-family:var(--display);font-size:17px;letter-spacing:.1em;
+    cursor:pointer;width:100%;transition:filter .2s,transform .15s;
+  }
+  .card-btn:hover{filter:brightness(1.15)}
+
+  .how{max-width:1100px;margin:0 auto;padding:0 32px 80px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .how-step{background:var(--near);padding:34px 26px;display:flex;flex-direction:column;gap:10px;transition:background .2s}
+  .how-step:hover{background:var(--dark)}
+  .how-num{font-family:var(--display);font-size:50px;color:rgba(232,25,10,.15);line-height:1;transition:color .2s}
+  .how-step:hover .how-num{color:var(--red)}
+  .how-step h3{font-family:var(--display);font-size:22px;letter-spacing:.06em}
+  .how-step p{font-size:13px;color:var(--muted);line-height:1.6}
+
+  footer{border-top:1px solid var(--border);padding:32px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+  .footer-logo{font-family:var(--display);font-size:20px;letter-spacing:.12em}
+  .footer-logo em{color:var(--red);font-style:normal}
+  .footer-note{font-size:11px;color:var(--muted);letter-spacing:.06em;line-height:1.6;text-align:right}
+
+  /* MODAL */
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:500;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(8px)}
+  .overlay.open{display:flex}
+  .modal{background:var(--near);border:1px solid var(--border);border-radius:16px;padding:40px 36px;max-width:420px;width:100%;text-align:center;position:relative;animation:mIn .2s ease}
+  @keyframes mIn{from{opacity:0;transform:scale(.93) translateY(10px)}to{opacity:1;transform:none}}
+  .modal-close{position:absolute;top:14px;right:14px;background:var(--mid);border:none;width:28px;height:28px;border-radius:50%;color:var(--light);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+  .modal-close:hover{background:var(--muted)}
+  .modal-icon{width:70px;height:70px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 18px}
+  .modal h2{font-family:var(--display);font-size:34px;letter-spacing:.08em;margin-bottom:8px}
+  .modal-desc{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:26px}
+  .modal-call{display:flex;align-items:center;justify-content:center;gap:10px;padding:17px 22px;border-radius:10px;font-family:var(--display);font-size:26px;letter-spacing:.1em;color:#fff;text-decoration:none;transition:filter .2s,transform .15s;margin-bottom:12px}
+  .modal-call:hover{filter:brightness(1.12);transform:translateY(-2px)}
+  .modal-or{font-size:11px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin:8px 0}
+  .modal-alt{display:inline-block;border:1px solid var(--border);border-radius:8px;padding:10px 20px;font-size:14px;color:var(--light);text-decoration:none;transition:border-color .15s}
+  .modal-alt:hover{border-color:var(--muted);color:var(--white)}
+  .modal-note{margin-top:18px;font-size:11px;color:var(--mid);line-height:1.6}
+
+  @media(max-width:700px){
+    nav{padding:0 18px}
+    .grid-wrap{padding:0 14px 40px}
+    .cards{grid-template-columns:repeat(2,1fr);gap:10px}
+    .how{grid-template-columns:1fr;padding:0 14px 40px}
+    footer{padding:22px 18px;flex-direction:column;align-items:flex-start}
+    .footer-note{text-align:left}
+    .modal{padding:28px 22px}
+  }
+</style>
+</head>
+<body>
+
+<div class="pulse-bar">
+  <div class="pulse-inner">
+    <span class="live-dot"></span>
+    Emergency assistance available 24 / 7 — Tap any button to get immediate help
+  </div>
+</div>
+
+<nav>
+  <div class="logo">TROMA <em>EMERGENCY</em></div>
+  <div class="nav-tagline">One tap. Instant help.</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-label"><span class="live-dot" style="background:var(--red)"></span> Real Numbers. Real Services.</div>
+  <h1>GET HELP<br/><strong>RIGHT NOW</strong></h1>
+  <p>Choose your emergency type below. One tap connects you to the right service — no searching, no waiting, no confusion.</p>
+</div>
+
+<div class="sos-wrap">
+  <button class="sos-btn" onclick="openModal('sos')">
+    <span class="sos-label">SOS</span>
+    <span class="sos-sub">All Emergencies</span>
+  </button>
+  <div class="sos-hint">↑ Tap for any emergency</div>
+</div>
+
+<div class="grid-wrap">
+
+  <div class="section-head"><h2>MEDICAL</h2><span>// Tap to connect instantly</span></div>
+  <div class="cards">
+    <div class="card" data-c="red" onclick="openModal('ambulance')">
+      <div class="card-icon">🚑</div>
+      <div class="card-name">AMBULANCE</div>
+      <div class="card-sub">Injury, cardiac, stroke, unconscious person</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+    <div class="card" data-c="pink" onclick="openModal('trauma')">
+      <div class="card-icon">🩸</div>
+      <div class="card-name">TRAUMA</div>
+      <div class="card-sub">Severe bleeding, accident, critical injury</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+    <div class="card" data-c="purple" onclick="openModal('mental')">
+      <div class="card-icon">🧠</div>
+      <div class="card-name">MENTAL HEALTH</div>
+      <div class="card-sub">Crisis support, suicide prevention helpline</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+    <div class="card" data-c="teal" onclick="openModal('poison')">
+      <div class="card-icon">☠️</div>
+      <div class="card-name">POISON / OD</div>
+      <div class="card-sub">Poisoning, overdose, toxic ingestion</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+  </div>
+
+  <div class="section-head"><h2>SAFETY</h2><span>// Fire, police, rescue</span></div>
+  <div class="cards">
+    <div class="card" data-c="amber" onclick="openModal('fire')">
+      <div class="card-icon">🔥</div>
+      <div class="card-name">FIRE</div>
+      <div class="card-sub">Building fires, gas leaks, explosion</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+    <div class="card" data-c="blue" onclick="openModal('police')">
+      <div class="card-icon">🚔</div>
+      <div class="card-name">POLICE</div>
+      <div class="card-sub">Crime, threat to life, violence, robbery</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+    <div class="card" data-c="teal" onclick="openModal('rescue')">
+      <div class="card-icon">⛑️</div>
+      <div class="card-name">RESCUE</div>
+      <div class="card-sub">Trapped persons, flood, structural collapse</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+    <div class="card" data-c="orange" onclick="openModal('disaster')">
+      <div class="card-icon">🌪️</div>
+      <div class="card-name">DISASTER</div>
+      <div class="card-sub">Earthquake, landslide, flood, cyclone</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+  </div>
+
+  <div class="section-head"><h2>SUPPORT</h2><span>// Urgent welfare help</span></div>
+  <div class="cards">
+    <div class="card" data-c="green" onclick="openModal('child')">
+      <div class="card-icon">👶</div>
+      <div class="card-name">CHILD HELP</div>
+      <div class="card-sub">Child abuse, missing child, child in danger</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+    <div class="card" data-c="pink" onclick="openModal('women')">
+      <div class="card-icon">👩</div>
+      <div class="card-name">WOMEN'S HELP</div>
+      <div class="card-sub">Domestic violence, harassment, assault</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+    <div class="card" data-c="amber" onclick="openModal('elderly')">
+      <div class="card-icon">👴</div>
+      <div class="card-name">ELDERLY CARE</div>
+      <div class="card-sub">Senior in distress, fall, elder abuse</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+    <div class="card" data-c="blue" onclick="openModal('blood')">
+      <div class="card-icon">🩺</div>
+      <div class="card-name">BLOOD BANK</div>
+      <div class="card-sub">Urgent blood need, donor referral</div>
+      <button class="card-btn">CALL NOW</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="how">
+  <div class="how-step">
+    <div class="how-num">01</div>
+    <h3>TAP A BUTTON</h3>
+    <p>Choose the emergency type that matches your situation. Each button routes to the correct service.</p>
+  </div>
+  <div class="how-step">
+    <div class="how-num">02</div>
+    <h3>CONFIRM YOUR CALL</h3>
+    <p>A panel shows the exact number. One tap opens your phone dialer instantly — no copy-pasting.</p>
+  </div>
+  <div class="how-step">
+    <div class="how-num">03</div>
+    <h3>HELP IS COMING</h3>
+    <p>Services are dispatched to your location. Stay on the line and follow the operator's instructions.</p>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">TROMA <em>EMERGENCY</em></div>
+  <div class="footer-note">
+    Connects you to real government emergency services in India.<br/>
+    In doubt, always call <strong>112</strong> directly.
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="handleOverlay(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-icon" id="mIcon"></div>
+    <h2 id="mTitle"></h2>
+    <p class="modal-desc" id="mDesc"></p>
+    <a class="modal-call" id="mCall" href="#">
+      <span style="font-size:22px">📞</span>
+      <span id="mNum"></span>
+    </a>
+    <div class="modal-or">— or —</div>
+    <a class="modal-alt" href="tel:112">Call National Emergency 112</a>
+    <p class="modal-note" id="mNote"></p>
+  </div>
+</div>
+
+<script>
+const S = {
+  sos:{icon:'🆘',color:'#e8190a',title:'ALL EMERGENCIES',desc:"For any life-threatening situation. Connects to India's national emergency response centre — covers all services.",num:'112',tel:'112',note:'112 works from any phone, even without a SIM or signal. State your location first, then describe the emergency.'},
+  ambulance:{icon:'🚑',color:'#e8190a',title:'AMBULANCE',desc:'For medical emergencies — heart attack, stroke, severe injury, loss of consciousness, or any critical health crisis requiring immediate care.',num:'108',tel:'108',note:'108 is a free ambulance service available 24/7 across India. Provided by state governments, no charges apply.'},
+  trauma:{icon:'🩸',color:'#db2777',title:'TRAUMA',desc:'Severe trauma, uncontrolled bleeding, road accidents, and life-threatening injuries requiring immediate paramedic response.',num:'108',tel:'108',note:'Do not move a severely injured person unless in immediate danger. Keep them still and warm until the ambulance arrives.'},
+  mental:{icon:'🧠',color:'#7c3aed',title:'MENTAL HEALTH CRISIS',desc:'For anyone in psychological crisis, expressing suicidal thoughts, or in acute mental distress. Trained counsellors available.',num:'iCall: 9152987821',tel:'9152987821',note:'Also: NIMHANS helpline 080-46110007 | VANDREVALA Foundation 1860-2662-345 | AASRA 9820466627. Confidential and free.'},
+  poison:{icon:'☠️',color:'#0d9488',title:'POISON / OVERDOSE',desc:'For poisoning, drug overdose, chemical or pesticide ingestion. Note the substance name if possible before calling.',num:'Poison Helpline: 1800-116-117',tel:'18001161170',note:'Do not induce vomiting unless specifically instructed by the operator. Keep the poison container to show paramedics.'},
+  fire:{icon:'🔥',color:'#d97706',title:'FIRE SERVICE',desc:'For building fires, gas leaks, vehicle fires, or any situation requiring the fire brigade and immediate evacuation.',num:'101',tel:'101',note:'Evacuate the building immediately. Do not use elevators. Close doors to slow fire spread. Meet at a safe assembly point.'},
+  police:{icon:'🚔',color:'#2563eb',title:'POLICE',desc:'For crime in progress, threats to life, robbery, assault, kidnapping, or any security emergency requiring immediate police response.',num:'100',tel:'100',note:'State your exact location first. Speak slowly and clearly. Police will dispatch the nearest patrol unit to your location.'},
+  rescue:{icon:'⛑️',color:'#0d9488',title:'RESCUE',desc:'For people trapped in floods, collapsed buildings, mining incidents, or mountain and forest emergencies requiring rescue teams.',num:'NDRF: 011-24363260',tel:'01124363260',note:'Also call 112 for faster local dispatch. NDRF handles large-scale rescue operations. State disaster helplines may also apply.'},
+  disaster:{icon:'🌪️',color:'#c2410c',title:'DISASTER RELIEF',desc:'For natural disasters including earthquakes, floods, landslides, and cyclones. Connects to relief and rescue dispatch authorities.',num:'SDRF / 112',tel:'112',note:'Follow local authority advisories. Stay away from rivers, unstable slopes, and damaged structures until cleared by officials.'},
+  child:{icon:'👶',color:'#16a34a',title:'CHILD HELPLINE',desc:'For children in danger, missing children, abuse, neglect, trafficking, or any child welfare emergency anywhere in India.',num:'CHILDLINE: 1098',tel:'1098',note:'1098 is free, available 24/7, and completely confidential. Children themselves can call this number for any kind of help.'},
+  women:{icon:'👩',color:'#db2777',title:"WOMEN'S HELPLINE",desc:'For women facing domestic violence, stalking, harassment, sexual assault, or immediate danger requiring police and welfare support.',num:"Women's Helpline: 1091",tel:'1091',note:'1091 is available 24/7. Also: Abhayam 181 for women in distress, and 112 for police with a dedicated women helpdesk.'},
+  elderly:{icon:'👴',color:'#d97706',title:'ELDERLY CARE',desc:'For elderly persons in distress, fall incidents, elder abuse, financial exploitation, neglect, or urgent medical need.',num:'Elderline: 14567',tel:'14567',note:'Elderline 14567 connects to trained counsellors and field support teams. Also available through state social welfare departments.'},
+  blood:{icon:'🩺',color:'#2563eb',title:'BLOOD BANK',desc:'Urgent blood requirement for surgery, accident victims, or critical illness. Connects to nearby blood banks and donor networks.',num:'Health Helpline: 104',tel:'104',note:'104 also provides health advice and connects to nearby blood banks across most Indian states. Available free of charge.'}
+};
+
+function openModal(id){
+  const s=S[id];if(!s)return;
+  const mi=document.getElementById('mIcon');
+  mi.textContent=s.icon;
+  mi.style.cssText=`background:${s.color}22;border:1px solid ${s.color}33;width:70px;height:70px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 18px`;
+  document.getElementById('mTitle').textContent=s.title;
+  document.getElementById('mDesc').textContent=s.desc;
+  const mc=document.getElementById('mCall');
+  mc.style.background=s.color;mc.href='tel:'+s.tel;
+  document.getElementById('mNum').textContent=s.num;
+  document.getElementById('mNote').textContent=s.note;
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function handleOverlay(e){if(e.target===document.getElementById('overlay'))closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
